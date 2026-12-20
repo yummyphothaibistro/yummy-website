@@ -1,0 +1,12 @@
+/* Scoped keys: never alter existing restaurant styles. */
+.yummy-analytics-banner[hidden],.yummy-analytics-preferences[hidden]{display:none!important}
+.yummy-analytics-banner{position:fixed;z-index:90;bottom:16px;left:16px;width:min(390px,calc(100% - 32px));box-sizing:border-box;margin:0;padding:17px 19px;background:#17130e;color:#f5f3ee;border:1px solid #9b7942;border-radius:12px;box-shadow:0 6px 26px #0009;font:15px/1.5 Arial,sans-serif;text-align:left}
+.yummy-analytics-banner h2{font:bold 20px/1.3 Georgia,serif;color:#e5bd65;margin:0 0 8px}
+.yummy-analytics-banner p{color:#f5f3ee;margin:0 0 14px;font:14px/1.5 Arial,sans-serif}
+.yummy-analytics-actions{display:flex;gap:9px;flex-wrap:wrap}
+.yummy-analytics-actions button{flex:1 1 130px;border-radius:6px;padding:10px;min-height:44px;text-align:center;font:bold 14px/1.3 Arial,sans-serif;cursor:pointer}
+.yummy-analytics-actions .yummy-analytics-decline{background:#211d17;color:#f5f3ee;border:1px solid #ad976f}
+.yummy-analytics-actions .yummy-analytics-allow{background:#e5bd65;color:#17130e;border:1px solid #e5bd65}
+.yummy-analytics-preferences{background:transparent!important;border:0!important;color:#e5bd65!important;text-decoration:underline;text-underline-offset:3px;padding:8px 12px!important;min-height:44px;font:14px/1.4 Arial,sans-serif;cursor:pointer}
+.yummy-analytics-banner button:focus-visible,.yummy-analytics-preferences:focus-visible{outline:2px solid #e5bd65;outline-offset:3px}
+@media(max-width:480px){.yummy-analytics-banner{bottom:12px;left:12px;width:calc(100% - 24px)}}

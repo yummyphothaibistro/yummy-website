@@ -7,7 +7,7 @@
   const DOMAIN = 'https://yummyphothai.com';
   const TOAST_PATH = '/online/yummy-pho-thai-bistro-bellaire';
   const REVIEW_PATH = '/r/CUUqvjZo-54pEBM/review';
-  const permitted = new Set(['/', '/menu', '/order', '/about', '/catering', '/franchise', '/gift-cards', '/rewards', '/review',
+  const permitted = new Set(['/', '/menu', '/order', '/about', '/catering', '/franchise', '/gift-cards', '/rewards', '/review', '/faq',
     '/dish-yummy-pho','/dish-pad-thai','/dish-bun-rieu','/dish-green-curry','/dish-bo-ne','/dish-crying-tiger','/dish-bo-kho','/dish-bun-bo-hue']);
   const dishNames = new Map([['Yummy Pho','yummy-pho'],['Yummy Pho Special','yummy-pho'],['Pad Thai','pad-thai'],['Bún Riêu','bun-rieu'],['Green Curry','green-curry'],['Bò Né','bo-ne'],['Crying Tiger','crying-tiger'],['Bò Kho','bo-kho'],['Bún Bò Huế','bun-bo-hue']]);
   function normalizePath(path) {

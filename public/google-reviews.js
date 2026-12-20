@@ -1,4 +1,4 @@
-// V24.5 - render fresh, attributed Google reviews; no review persistence or client API key.
+// V25.1 - render fresh, attributed Google reviews; no review persistence or client API key.
 (() => {
   'use strict';
   const section = document.querySelector('[data-google-reviews]');
@@ -80,7 +80,6 @@
       const quote=make('p',content,'ygr-quote');
       if(typeof r.language_code==='string'&&/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(r.language_code))quote.lang=r.language_code;
       const links=make('div',null,'ygr-card-links');links.append(link('Read original on Google Maps',source));
-      const report=url(r.report_url,'maps');if(report)links.append(link('Report review',report));
       card.append(author,five,quote);
       if(r.text_is_original!==true)card.append(make('p','Text supplied by Google; a translation may be shown.','ygr-note'));
       card.append(links);cards.push(card);
@@ -120,9 +119,10 @@
   }
   trigger.hidden=false;
   trigger.addEventListener('click',load,{once:true});
-  // On home, load when the review section actually enters the viewport, not on page load.
-  // Review page remains on demand to avoid a second request during the same visit.
-  if(section.dataset.googleReviews==='auto'&&'IntersectionObserver' in window){
+  // The dedicated reviews page loads immediately; home still waits until the review section enters the viewport.
+  if(section.dataset.googleReviews==='eager'){
+    load();
+  }else if(section.dataset.googleReviews==='auto'&&'IntersectionObserver' in window){
     observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))load();},{threshold:0.1});
     observer.observe(section);
   }

@@ -1,4 +1,4 @@
-/* Yummy V23: consent-first, GA4 measurement only. No Tag Manager container. */
+/* Yummy V28: consent-first GA4 measurement; bounded AI referral signals. No Tag Manager container. */
 (() => {
   'use strict';
   const ID = 'G-1ZDF7LHH1J';
@@ -20,10 +20,25 @@
 
   // No tag on auth callbacks or unrecognized URL inputs (including arbitrary menu searches).
   const publicAnchors = new Set(['','#visit','#specials','#ordering','#featured','#vip','#insurance','#reviews','#google-review','#menu']);
+  // Fixed labels only; match exact known AI platform hosts.
+  const aiHosts = new Map([
+    ['chatgpt.com','chatgpt'], ['www.chatgpt.com','chatgpt'], ['chat.openai.com','chatgpt'],
+    ['perplexity.ai','perplexity'], ['www.perplexity.ai','perplexity'],
+    ['gemini.google.com','gemini'], ['copilot.microsoft.com','copilot'],
+    ['claude.ai','claude'], ['www.claude.ai','claude']
+  ]);
+  // Recognized, bounded campaign markers. A tagged URL is a signal, not verified attribution.
+  const aiTags = new Map([
+    ['chatgpt.com','chatgpt'], ['chat.openai.com','chatgpt'],
+    ['perplexity.ai','perplexity'], ['gemini.google.com','gemini'],
+    ['copilot.microsoft.com','copilot'], ['claude.ai','claude']
+  ]);
   function safeLocation() {
     if (!publicAnchors.has(location.hash)) return false;
     const params = new URLSearchParams(location.search);
+    if (params.getAll('utm_source').length > 1) return false;
     for (const [key,value] of params) {
+      if (key === 'utm_source' && aiTags.has(value)) continue;
       if (currentPath === '/menu' && key === 'q' && dishNames.has(value)) continue;
       if (currentPath === '/menu' && key === 'category' && value === 'Lunch Specials') continue;
       return false;
@@ -36,15 +51,34 @@
     'facebook.com','www.facebook.com','m.facebook.com','l.facebook.com','lm.facebook.com',
     'instagram.com','www.instagram.com','l.instagram.com','tiktok.com','www.tiktok.com','yelp.com','www.yelp.com',
     'duckduckgo.com','search.yahoo.com','maps.google.com','www.google.com.vn','google.com.vn']);
-  function referrer() {
+  function parsedReferrer() {
     try {
       const r = new URL(document.referrer);
-      if (r.protocol !== 'https:' && r.protocol !== 'http:') return '';
+      if ((r.protocol !== 'https:' && r.protocol !== 'http:') || r.username || r.password || r.port) return null;
+      return r;
+    } catch (_) { return null; }
+  }
+  function referralSignal() {
+    if (!safeLocation()) return null;
+    const r = parsedReferrer();
+    const fromAI = r && r.protocol === 'https:' ? aiHosts.get(r.hostname) : undefined;
+    const tagged = aiTags.get(new URLSearchParams(location.search).get('utm_source'));
+    // Conflicting evidence cannot establish a source; tags alone qualify only with no referrer.
+    if (fromAI && tagged && fromAI !== tagged) return null;
+    if (fromAI) return Object.freeze({ai_source:fromAI,ai_signal:tagged?'referrer_and_tag':'referrer'});
+    if (tagged && !document.referrer) return Object.freeze({ai_source:tagged,ai_signal:'tag_only'});
+    return null;
+  }
+  const aiLanding = referralSignal();
+  function referrer() {
+    try {
+      const r = parsedReferrer();
+      if (!r) return '';
       if (r.origin === location.origin || r.origin === DOMAIN) {
         const path = normalizePath(r.pathname);
         return permitted.has(path) ? DOMAIN + path : DOMAIN + '/';
       }
-      return sourceHosts.has(r.hostname) ? 'https://' + r.hostname + '/' : '';
+      return (sourceHosts.has(r.hostname) || (r.protocol === 'https:' && aiHosts.has(r.hostname))) ? 'https://' + r.hostname + '/' : '';
     } catch (_) { return ''; }
   }
   const page = Object.freeze({
@@ -89,7 +123,8 @@
     }
     if (!pageSent) {
       pageSent = true;
-      tag('event','page_view',{...page,send_to:ID});
+      tag('event','page_view',{...page,...(aiLanding||{}),send_to:ID});
+      if (aiLanding) event('ai_referral_landing');
     }
   }
   function clearAnalyticsCookies() {
@@ -108,7 +143,7 @@
   }
   function event(name, params={}) {
     if (!active || choice !== 'allow' || failed || !safeLocation()) return;
-    tag('event',name,{...page,...params,send_to:ID});
+    tag('event',name,{...page,...(aiLanding||{}),...params,send_to:ID});
   }
   function make(tagName, text, className) {
     const elem=document.createElement(tagName);

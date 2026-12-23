@@ -1,8 +1,10 @@
-/* Yummy V28: consent-first GA4 measurement; bounded AI referral signals. No Tag Manager container. */
+/* Yummy V30 combined v1.0.0: consent-first Google measurement using Google-only destination IDs. */
 (() => {
   'use strict';
   const ID = 'G-1ZDF7LHH1J';
-  const KEY = 'yummy_analytics_preference_v1';
+  const ADS_ID = 'AW-18645684107';
+  const KEY = 'yummy_measurement_preference_v2';
+  const LEGACY_KEY = 'yummy_analytics_preference_v1';
   const DISABLE = 'ga-disable-' + ID;
   const DOMAIN = 'https://yummyphothai.com';
   const TOAST_PATH = '/online/yummy-pho-thai-bistro-bellaire';
@@ -16,7 +18,10 @@
   }
   const canonical = document.querySelector('link[rel="canonical"]');
   const currentPath = normalizePath(location.pathname);
-  if (!canonical || !permitted.has(currentPath) || canonical.href !== DOMAIN + currentPath) return;
+  const preferenceOnly = currentPath === '/privacy';
+  if (!canonical || (!permitted.has(currentPath) && !preferenceOnly) || canonical.href !== DOMAIN + currentPath) return;
+  // No third-party tags on the VIP/insurance demo for advertising, or on the privacy page.
+  const adsPage = !preferenceOnly && currentPath !== '/rewards';
 
   // No tag on auth callbacks or unrecognized URL inputs (including arbitrary menu searches).
   const publicAnchors = new Set(['','#visit','#specials','#ordering','#featured','#vip','#insurance','#reviews','#google-review','#menu']);
@@ -33,12 +38,24 @@
     ['perplexity.ai','perplexity'], ['gemini.google.com','gemini'],
     ['copilot.microsoft.com','copilot'], ['claude.ai','claude']
   ]);
+  // Google auto-tagging parameters are allowed only in narrowly bounded forms.
+  // Never put these values in custom analytics event payloads.
+  const adParams = new Map([
+    ['gclid', /^[A-Za-z0-9_-]{1,256}$/], ['gbraid', /^[A-Za-z0-9_-]{1,256}$/],
+    ['wbraid', /^[A-Za-z0-9_-]{1,256}$/], ['dclid', /^[A-Za-z0-9_-]{1,256}$/],
+    ['gclsrc', /^(aw\.ds|aw|ds|3p\.ds)$/], ['gad_source', /^[0-9]{1,10}$/],
+    ['gad_campaignid', /^[0-9]{1,20}$/]
+  ]);
+  function hasAdParams() {
+    return [...new URLSearchParams(location.search).keys()].some(k => adParams.has(k));
+  }
   function safeLocation() {
     if (!publicAnchors.has(location.hash)) return false;
     const params = new URLSearchParams(location.search);
-    if (params.getAll('utm_source').length > 1) return false;
+    if ([...params.keys()].some(k => params.getAll(k).length !== 1)) return false;
     for (const [key,value] of params) {
       if (key === 'utm_source' && aiTags.has(value)) continue;
+      if (adParams.has(key) && adParams.get(key).test(value)) continue;
       if (currentPath === '/menu' && key === 'q' && dishNames.has(value)) continue;
       if (currentPath === '/menu' && key === 'category' && value === 'Lunch Specials') continue;
       return false;
@@ -46,7 +63,7 @@
     return true;
   }
 
-  // Never transmit raw query strings, fragments, form values, auth IDs or customer records.
+  // Never intentionally send arbitrary query strings, fragments, form values, auth IDs or customer records.
   const sourceHosts = new Set(['google.com','www.google.com','google.co.uk','www.google.co.uk','bing.com','www.bing.com',
     'facebook.com','www.facebook.com','m.facebook.com','l.facebook.com','lm.facebook.com',
     'instagram.com','www.instagram.com','l.instagram.com','tiktok.com','www.tiktok.com','yelp.com','www.yelp.com',
@@ -86,63 +103,98 @@
     page_title: document.title,
     page_referrer: referrer()
   });
-  let choice;
-  try { choice = localStorage.getItem(KEY); } catch (_) { choice = null; }
-  if (choice !== 'allow' && choice !== 'decline') choice = null;
-  let active = false;
-  let initialized = false;
-  let pageSent = false;
-  let failed = false;
-  window[DISABLE] = true;
-
-  const denied = Object.freeze({analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  const allowed = Object.freeze({...denied,analytics_storage:'granted'});
-  function tag() { window.dataLayer.push(arguments); }
-  function load() {
-    if (failed || !safeLocation() || choice !== 'allow') return;
-    window[DISABLE] = false;
-    active = true;
-    if (!initialized) {
-      initialized = true;
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = tag;
-      tag('consent','default',denied);
-      tag('consent','update',allowed);
-      tag('set', {...page, send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false,
-        ads_data_redaction:true, url_passthrough:false});
-      tag('js',new Date());
-      tag('config',ID,{...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
-      script.referrerPolicy = 'origin';
-      script.addEventListener('error', () => { failed=true;active=false;window[DISABLE]=true; });
-      document.head.append(script);
-    } else {
-      tag('consent','update',allowed);
+  // Only a consented, validated landing URL keeps the recognized advertising markers.
+  // Every later custom GA event uses the clean canonical page location.
+  function landingLocation(includeAds) {
+    if (!includeAds) return page.page_location;
+    const result = new URL(page.page_location);
+    for (const [key,value] of new URLSearchParams(location.search)) {
+      if (adParams.has(key) && adParams.get(key).test(value)) result.searchParams.set(key,value);
     }
-    if (!pageSent) {
-      pageSent = true;
-      tag('event','page_view',{...page,...(aiLanding||{}),send_to:ID});
+    return result.href;
+  }
+  const empty = Object.freeze({analytics:false, ads:false});
+  function parseChoice(raw) {
+    try {
+      const v=JSON.parse(raw);
+      if (v && typeof v.analytics==='boolean' && typeof v.ads==='boolean') {
+        return {analytics:v.analytics, ads:v.ads};
+      }
+    } catch (_) {}
+    return null;
+  }
+  let choice=null, migrated=false;
+  try {
+    choice=parseChoice(localStorage.getItem(KEY));
+    if (!choice) {
+      const old=localStorage.getItem(LEGACY_KEY);
+      // Previous consent was for analytics ONLY, not advertising.
+      if (old==='allow' || old==='decline') {
+        choice={analytics:old==='allow',ads:false};
+        migrated=old==='allow';
+      }
+    }
+  } catch (_) {}
+  let analyticsActive=false, adsActive=false, initialized=false, failed=false;
+  window[DISABLE]=true;
+  const denied=Object.freeze({analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  function tag() { window.dataLayer.push(arguments); }
+  function consent(analytics,ads) {
+    return {...denied,analytics_storage:analytics?'granted':'denied',
+      ad_storage:ads?'granted':'denied',ad_user_data:ads?'granted':'denied'};
+  }
+  function load() {
+    if (initialized || failed || preferenceOnly || location.origin !== DOMAIN || !safeLocation() || !choice) return;
+    // Do not load even GA4 on an ad-tagged landing until the visitor allows ad measurement.
+    // Otherwise the Google script could inspect click IDs in the real URL.
+    adsActive=choice.ads && adsPage;
+    analyticsActive=choice.analytics && (!hasAdParams() || adsActive);
+    if (!analyticsActive && !adsActive) return;
+    initialized=true;
+    window[DISABLE]=!analyticsActive;
+    window.dataLayer=window.dataLayer || [];
+    window.gtag=tag;
+    tag('consent','default',denied);
+    tag('consent','update',consent(analyticsActive,adsActive));
+    const landingPage={...page,page_location:landingLocation(adsActive)};
+    const settings={...landingPage,send_page_view:false,allow_google_signals:false,
+      allow_ad_personalization_signals:false,ads_data_redaction:true,url_passthrough:false};
+    tag('set',settings);
+    tag('js',new Date());
+    if (analyticsActive) tag('config',ID,settings);
+    if (adsActive) tag('config',ADS_ID,settings);
+    // A single loader. AW/G product IDs restrict the upgraded container to Google tags.
+    // Do not also install GTM-NWLPLLNJ or a second inline Google tag.
+    const script=document.createElement('script');
+    script.async=true;
+    script.src='https://www.googletagmanager.com/gtag/js?id='+(adsActive?ADS_ID:ID);
+    script.referrerPolicy='origin';
+    script.addEventListener('error',()=>{failed=true;analyticsActive=adsActive=false;window[DISABLE]=true;});
+    document.head.append(script);
+    if (analyticsActive) {
+      tag('event','page_view',{...landingPage,...(aiLanding||{}),send_to:ID});
       if (aiLanding) event('ai_referral_landing');
     }
   }
-  function clearAnalyticsCookies() {
-    // Only this property's known analytics cookies, not Auth/session cookies.
-    for (const name of ['_ga','_ga_'+ID.slice(2)]) {
+  function clearCookies(names) {
+    for (const name of names) {
       for (const domain of ['', '; domain='+location.hostname, '; domain=.yummyphothai.com']) {
-        document.cookie = name+'=; Max-Age=0; path=/'+domain+'; SameSite=Lax';
+        document.cookie=name+'=; Max-Age=0; path=/'+domain+'; SameSite=Lax';
       }
     }
   }
-  function stop() {
-    active=false;
+  function clearRevoked(next) {
+    if (!next?.analytics) clearCookies(['_ga','_ga_'+ID.slice(2)]);
+    if (!next?.ads) clearCookies(['_gcl_au','_gcl_aw','_gcl_dc','_gcl_gb','_gcl_gs','_gcl_ag','_gac_'+ID]);
+  }
+  function stop(next) {
+    analyticsActive=adsActive=false;
     window[DISABLE]=true;
     if (initialized) tag('consent','update',denied);
-    clearAnalyticsCookies();
+    clearRevoked(next);
   }
-  function event(name, params={}) {
-    if (!active || choice !== 'allow' || failed || !safeLocation()) return;
+  function event(name,params={}) {
+    if (!analyticsActive || !choice?.analytics || failed || !safeLocation()) return;
     tag('event',name,{...page,...(aiLanding||{}),...params,send_to:ID});
   }
   function make(tagName, text, className) {
@@ -153,33 +205,56 @@
   }
   const settings = document.getElementById('yummy-analytics-preferences');
   const banner=make('section','','yummy-analytics-banner');
-  banner.setAttribute('aria-label','Analytics preferences');
   banner.hidden=true;
-  const heading=make('h2','Website analytics');
+  const heading=make('h2','Privacy preferences');
   heading.id='yummy-analytics-heading';
   banner.setAttribute('aria-labelledby',heading.id);
-  const description=make('p','Optional analytics help us improve the menu and website. You can use every feature without allowing analytics.');
+  const description=make('p','Choose optional website analytics and advertising measurement. The menu and ordering work with both turned off.');
+  function option(label, detail, id) {
+    const row=make('label','','yummy-measurement-option');
+    const input=make('input');input.type='checkbox';input.id=id;
+    const content=make('span');content.append(make('strong',label),make('small',detail));
+    row.append(input,content);
+    return {row,input};
+  }
+  const analytics=option('Website analytics','Measure menu visits and website interactions with Google Analytics.','yummy-consent-analytics');
+  const ads=option('Advertising measurement','Measure Google Ads referrals. With website analytics enabled, measure directions clicks linked to ads. No personalized advertising.','yummy-consent-ads');
   const buttons=make('div','','yummy-analytics-actions');
-  const deny=make('button','Decline','yummy-analytics-decline');
-  const approve=make('button','Allow analytics','yummy-analytics-allow');
+  const deny=make('button','Decline all','yummy-analytics-decline');
+  const approve=make('button','Save preferences','yummy-analytics-allow');
   deny.type=approve.type='button';
   buttons.append(deny,approve);
-  banner.append(heading,description,buttons);
+  const notice=make('a','Privacy notice','yummy-consent-notice');notice.href='/privacy';
+  banner.append(heading,description,analytics.row,ads.row,buttons,notice);
   document.body.append(banner);
-
-  function close() { banner.hidden=true; if(settings) settings.setAttribute('aria-expanded','false'); }
-  function open(focus=false) { banner.hidden=false; if(settings) settings.setAttribute('aria-expanded','true'); if(focus) deny.focus(); }
   banner.id='yummy-analytics-banner';
+  function close() { banner.hidden=true; if(settings) settings.setAttribute('aria-expanded','false'); }
+  function open(focus=false) {
+    analytics.input.checked=!!choice?.analytics;ads.input.checked=!!choice?.ads;
+    banner.hidden=false;if(settings) settings.setAttribute('aria-expanded','true');
+    if(focus) analytics.input.focus();
+  }
   function setChoice(value) {
+    const changed=!choice || value.analytics!==choice.analytics || value.ads!==choice.ads;
     const wasOpen=!banner.hidden;
     choice=value;
-    try {localStorage.setItem(KEY,value);} catch (_) { /* session choice only */ }
-    if (value==='allow') load(); else stop();
+    let saved=false;
+    try {localStorage.setItem(KEY,JSON.stringify(value));localStorage.removeItem(LEGACY_KEY);saved=true;} catch (_) {}
+    clearRevoked(value);
     close();
+    // A running third-party script cannot be reliably unloaded. Revoke immediately and
+    // reload with persisted choices so disabled tags are not reloaded.
+    if (initialized && changed) {
+      stop(value);
+      if(saved) location.reload();
+      else if(settings) settings.focus({preventScroll:true});
+      return;
+    }
+    load();
     if(wasOpen && settings && banner.contains(document.activeElement)) settings.focus({preventScroll:true});
   }
-  deny.addEventListener('click',()=>setChoice('decline'));
-  approve.addEventListener('click',()=>setChoice('allow'));
+  deny.addEventListener('click',()=>setChoice({...empty}));
+  approve.addEventListener('click',()=>setChoice({analytics:analytics.input.checked,ads:ads.input.checked}));
   if(settings) {
     settings.hidden=false;
     settings.setAttribute('aria-controls',banner.id);
@@ -187,18 +262,21 @@
     settings.addEventListener('click',()=>banner.hidden?open(true):close());
   }
   window.addEventListener('storage', e => {
-    if (e.key !== KEY) return;
-    choice=e.newValue==='allow'?'allow':e.newValue==='decline'?'decline':null;
-    if (choice==='allow') {load();close();}
-    else {stop();if(choice==='decline')close();else open();}
+    if(e.key!==KEY && e.key!==null) return;
+    const next=parseChoice(e.newValue);
+    if (next && choice && next.analytics===choice.analytics && next.ads===choice.ads) return;
+    choice=next;
+    stop(next);
+    if(initialized) {location.reload();return;}
+    if(choice) {load();close();} else open();
   });
-  if(choice==='allow') load();
-  else if(choice===null) open();
-  else stop();
+  clearRevoked(choice);
+  if(choice) load();
+  if(!choice || migrated) open();
 
   // Allowlisted click classes; never forward anchor text, destination query strings or user fields.
   function trackClick(e) {
-    if(!active || !e.isTrusted || !e.target || typeof e.target.closest!=='function') return;
+    if((!analyticsActive && !adsActive) || !e.isTrusted || !e.target || typeof e.target.closest!=='function') return;
     const a=e.target.closest('a[href]');
     if(a) {
       let u;
@@ -206,7 +284,12 @@
       if(u.protocol==='https:' && u.hostname==='order.toasttab.com' && u.pathname===TOAST_PATH) event('order_online_click');
       else if(u.protocol==='https:' && u.hostname==='g.page' && u.pathname===REVIEW_PATH) event('google_review_click');
       else if(u.protocol==='tel:' && u.pathname==='+13463128450') event('phone_click');
-      else if(u.protocol==='https:' && u.hostname==='www.google.com' && u.pathname.startsWith('/maps/dir')) event('directions_click');
+      else if(u.origin==='https://www.google.com' && u.pathname==='/maps/dir/' &&
+          u.searchParams.get('api')==='1' &&
+          u.searchParams.get('destination')==='11754 Bellaire Blvd Suite 125, Houston, TX 77072, USA') {
+        // This GA4 event is the single website directions measurement path.
+        event('directions_click');
+      }
       else if(u.origin===location.origin || u.origin===DOMAIN) {
         const path=normalizePath(u.pathname);
         if(path.startsWith('/dish-') && permitted.has(path)) event('signature_dish_click',{dish_slug:path.slice(6)});

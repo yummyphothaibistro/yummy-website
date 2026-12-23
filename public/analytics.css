@@ -10,3 +10,5 @@
 .yummy-analytics-preferences{background:transparent!important;border:0!important;color:#e5bd65!important;text-decoration:underline;text-underline-offset:3px;padding:8px 12px!important;min-height:44px;font:14px/1.4 Arial,sans-serif;cursor:pointer}
 .yummy-analytics-banner button:focus-visible,.yummy-analytics-preferences:focus-visible{outline:2px solid #e5bd65;outline-offset:3px}
 @media(max-width:480px){.yummy-analytics-banner{bottom:12px;left:12px;width:calc(100% - 24px)}}
+
+.yummy-measurement-option{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;cursor:pointer;text-align:left}.yummy-measurement-option input{flex:none;appearance:auto;width:18px;height:18px;margin:3px 0;accent-color:#e5bd65}.yummy-measurement-option strong,.yummy-measurement-option small{display:block}.yummy-measurement-option small{font-size:12px;color:#d3c8b8}.yummy-consent-notice{display:inline-block;color:#e5bd65!important;margin-top:10px;font-size:13px;text-decoration:underline}.yummy-analytics-banner{max-height:calc(100vh - 32px);overflow-y:auto}

@@ -1,8 +1,13 @@
-
 {
   "name": "yummy-website",
   "compatibility_date": "2026-12-08",
+  "main": "src/worker.mjs",
+  "vars": {
+    "TX_MEASUREMENT_DEFAULT": "enabled"
+  },
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/measurement-policy"]
   }
 }

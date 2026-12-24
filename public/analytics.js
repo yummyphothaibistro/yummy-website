@@ -1,4 +1,4 @@
-/* Yummy V30 combined v1.0.0: consent-first Google measurement using Google-only destination IDs. */
+/* Yummy V30 regional v1.1.0: region-aware Google measurement using Google-only destination IDs. */
 (() => {
   'use strict';
   const ID = 'G-1ZDF7LHH1J';
@@ -114,6 +114,22 @@
     return result.href;
   }
   const empty = Object.freeze({analytics:false, ads:false});
+  const texasDefault = Object.freeze({analytics:true, ads:true});
+  let policyReady=false, policyMode='opt_in', storageWritable=false;
+  function browserPrivacySignal() {
+    return (typeof navigator!=='undefined' &&
+        (navigator.globalPrivacyControl===true || navigator.doNotTrack==='1')) ||
+        window.doNotTrack==='1';
+  }
+  function blocked() { return policyMode==='blocked' || browserPrivacySignal(); }
+  function effectiveChoice() {
+    if (blocked() || !policyReady) return empty;
+    // Only actual user choices are persisted. Regional defaults are re-evaluated on every page.
+    return choice || (policyMode==='texas_default' && storageWritable ? texasDefault : empty);
+  }
+  function applyingTexasDefault() {
+    return policyReady && !blocked() && !choice && policyMode==='texas_default' && storageWritable;
+  }
   function parseChoice(raw) {
     try {
       const v=JSON.parse(raw);
@@ -134,6 +150,11 @@
         migrated=old==='allow';
       }
     }
+    // An opt-out must be durable before any automatic regional default can be applied.
+    const probe=KEY+'_probe';
+    localStorage.setItem(probe,'1');
+    localStorage.removeItem(probe);
+    storageWritable=true;
   } catch (_) {}
   let analyticsActive=false, adsActive=false, initialized=false, failed=false;
   window[DISABLE]=true;
@@ -144,11 +165,12 @@
       ad_storage:ads?'granted':'denied',ad_user_data:ads?'granted':'denied'};
   }
   function load() {
-    if (initialized || failed || preferenceOnly || location.origin !== DOMAIN || !safeLocation() || !choice) return;
+    if (initialized || failed || preferenceOnly || location.origin !== DOMAIN || !safeLocation() || !policyReady || blocked()) return;
+    const allowed=effectiveChoice();
     // Do not load even GA4 on an ad-tagged landing until the visitor allows ad measurement.
     // Otherwise the Google script could inspect click IDs in the real URL.
-    adsActive=choice.ads && adsPage;
-    analyticsActive=choice.analytics && (!hasAdParams() || adsActive);
+    adsActive=allowed.ads && adsPage;
+    analyticsActive=allowed.analytics && (!hasAdParams() || adsActive);
     if (!analyticsActive && !adsActive) return;
     initialized=true;
     window[DISABLE]=!analyticsActive;
@@ -194,7 +216,8 @@
     clearRevoked(next);
   }
   function event(name,params={}) {
-    if (!analyticsActive || !choice?.analytics || failed || !safeLocation()) return;
+    if (blocked()) { if (analyticsActive || adsActive) stop(empty); return; }
+    if (!analyticsActive || !effectiveChoice().analytics || failed || !safeLocation()) return;
     tag('event',name,{...page,...(aiLanding||{}),...params,send_to:ID});
   }
   function make(tagName, text, className) {
@@ -210,6 +233,7 @@
   heading.id='yummy-analytics-heading';
   banner.setAttribute('aria-labelledby',heading.id);
   const description=make('p','Choose optional website analytics and advertising measurement. The menu and ordering work with both turned off.');
+  const standardDescription=description.textContent;
   function option(label, detail, id) {
     const row=make('label','','yummy-measurement-option');
     const input=make('input');input.type='checkbox';input.id=id;
@@ -230,17 +254,27 @@
   banner.id='yummy-analytics-banner';
   function close() { banner.hidden=true; if(settings) settings.setAttribute('aria-expanded','false'); }
   function open(focus=false) {
-    analytics.input.checked=!!choice?.analytics;ads.input.checked=!!choice?.ads;
+    const value=effectiveChoice();
+    analytics.input.checked=value.analytics;ads.input.checked=value.ads;
+    analytics.input.disabled=ads.input.disabled=blocked();
+    description.textContent=blocked()
+      ? 'Your browser privacy signal has turned optional measurement off. The menu and ordering remain available.'
+      : applyingTexasDefault()
+        ? 'Optional measurement is currently on under the Texas regional default. This is not a saved consent choice. Turn either option off or decline both at any time.'
+        : standardDescription;
     banner.hidden=false;if(settings) settings.setAttribute('aria-expanded','true');
     if(focus) analytics.input.focus();
   }
   function setChoice(value) {
-    const changed=!choice || value.analytics!==choice.analytics || value.ads!==choice.ads;
+    const previous=effectiveChoice();
+    if (blocked()) value={...empty};
+    const changed=value.analytics!==previous.analytics || value.ads!==previous.ads;
     const wasOpen=!banner.hidden;
     choice=value;
     let saved=false;
     try {localStorage.setItem(KEY,JSON.stringify(value));localStorage.removeItem(LEGACY_KEY);saved=true;} catch (_) {}
-    clearRevoked(value);
+    clearRevoked(effectiveChoice());
+    updateFooter();
     close();
     // A running third-party script cannot be reliably unloaded. Revoke immediately and
     // reload with persisted choices so disabled tags are not reloaded.
@@ -268,14 +302,53 @@
     choice=next;
     stop(next);
     if(initialized) {location.reload();return;}
-    if(choice) {load();close();} else open();
+    if(!policyReady) return;
+    clearRevoked(effectiveChoice());
+    updateFooter();
+    if(choice || applyingTexasDefault() || blocked()) {load();close();} else open();
   });
-  clearRevoked(choice);
-  if(choice) load();
-  if(!choice || migrated) open();
+  function updateFooter() {
+    if(settings) settings.textContent=applyingTexasDefault() && !preferenceOnly
+      ? 'Privacy preferences · Measurement on'
+      : 'Privacy preferences';
+  }
+  function finishPolicy(mode) {
+    if(policyReady) return;
+    policyMode=browserPrivacySignal()?'blocked':mode;
+    policyReady=true;
+    banner.setAttribute('data-policy-ready','true');
+    clearRevoked(effectiveChoice());
+    updateFooter();
+    if(blocked()) {if(!banner.hidden) open(); return;}
+    if(choice || applyingTexasDefault()) load();
+    if((!choice && !applyingTexasDefault()) || migrated) open();
+    else if(!banner.hidden) open();
+  }
+  function startPolicy() {
+    if(browserPrivacySignal()) {finishPolicy('blocked');return;}
+    if(location.origin!==DOMAIN || !safeLocation() || typeof fetch!=='function' ||
+       typeof AbortController!=='function') {finishPolicy('opt_in');return;}
+    const controller=new AbortController();
+    const timer=setTimeout(()=>{controller.abort();finishPolicy('opt_in');},1500);
+    // Same-origin, no cookies/referrer. No precise location, identifiers, or URL parameters requested.
+    fetch('/api/measurement-policy',{method:'GET',credentials:'omit',cache:'no-store',
+        referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal})
+      .then(response=>{
+        if(!response.ok) throw Error('policy unavailable');
+        return response.json();
+      })
+      .then(policy=>{
+        if(policy?.version!==1 || !['texas_default','opt_in','blocked'].includes(policy.mode)) throw Error('invalid policy');
+        finishPolicy(policy.mode);
+      })
+      .catch(()=>finishPolicy('opt_in'))
+      .finally(()=>clearTimeout(timer));
+  }
+  startPolicy();
 
   // Allowlisted click classes; never forward anchor text, destination query strings or user fields.
   function trackClick(e) {
+    if(blocked()) {if(analyticsActive || adsActive) stop(empty);return;}
     if((!analyticsActive && !adsActive) || !e.isTrusted || !e.target || typeof e.target.closest!=='function') return;
     const a=e.target.closest('a[href]');
     if(a) {

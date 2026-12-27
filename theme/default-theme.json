@@ -1,0 +1,780 @@
+{
+  "version": 1,
+  "name": "Yummy Pho & Thai Bistro — original design",
+  "tokens": {
+    "--theme-accent-gold": {
+      "kind": "color",
+      "value": "#e5bd65",
+      "label": "Accent gold",
+      "uses": 186
+    },
+    "--theme-action-dark": {
+      "kind": "color",
+      "value": "#8a161c",
+      "label": "Action dark",
+      "uses": 3
+    },
+    "--theme-action-deep": {
+      "kind": "color",
+      "value": "#a71920",
+      "label": "Action deep",
+      "uses": 8
+    },
+    "--theme-action-highlight": {
+      "kind": "color",
+      "value": "#b21a24",
+      "label": "Action highlight",
+      "uses": 4
+    },
+    "--theme-action-primary": {
+      "kind": "color",
+      "value": "#d71920",
+      "label": "Action primary",
+      "uses": 15
+    },
+    "--theme-action-red": {
+      "kind": "color",
+      "value": "#b71920",
+      "label": "Action red",
+      "uses": 11
+    },
+    "--theme-action-secondary": {
+      "kind": "color",
+      "value": "#9d1922",
+      "label": "Action secondary",
+      "uses": 6
+    },
+    "--theme-border-accent-control": {
+      "kind": "color",
+      "value": "#b9964e",
+      "label": "Border accent control",
+      "uses": 1
+    },
+    "--theme-border-dark-card": {
+      "kind": "color",
+      "value": "#39342c",
+      "label": "Border dark card",
+      "uses": 28
+    },
+    "--theme-border-dark-divider": {
+      "kind": "color",
+      "value": "#312c25",
+      "label": "Border dark divider",
+      "uses": 1
+    },
+    "--theme-border-dark-section": {
+      "kind": "color",
+      "value": "#393020",
+      "label": "Border dark section",
+      "uses": 58
+    },
+    "--theme-border-gold-divider": {
+      "kind": "color",
+      "value": "#d4af37",
+      "label": "Border gold divider",
+      "uses": 3
+    },
+    "--theme-border-gold-light": {
+      "kind": "color",
+      "value": "#d4af60",
+      "label": "Border gold light",
+      "uses": 1
+    },
+    "--theme-border-input": {
+      "kind": "color",
+      "value": "#99845c",
+      "label": "Border input",
+      "uses": 1
+    },
+    "--theme-border-light-card": {
+      "kind": "color",
+      "value": "#e2d8c7",
+      "label": "Border light card",
+      "uses": 3
+    },
+    "--theme-border-light-control": {
+      "kind": "color",
+      "value": "#e9ddca",
+      "label": "Border light control",
+      "uses": 7
+    },
+    "--theme-border-menu-control": {
+      "kind": "color",
+      "value": "#c9b58b",
+      "label": "Border menu control",
+      "uses": 3
+    },
+    "--theme-border-menu-filter": {
+      "kind": "color",
+      "value": "#bda779",
+      "label": "Border menu filter",
+      "uses": 3
+    },
+    "--theme-border-neutral-control": {
+      "kind": "color",
+      "value": "#666",
+      "label": "Border neutral control",
+      "uses": 4
+    },
+    "--theme-border-neutral-dark": {
+      "kind": "color",
+      "value": "#555",
+      "label": "Border neutral dark",
+      "uses": 1
+    },
+    "--theme-border-neutral-divider": {
+      "kind": "color",
+      "value": "#444",
+      "label": "Border neutral divider",
+      "uses": 5
+    },
+    "--theme-border-order": {
+      "kind": "color",
+      "value": "#665532",
+      "label": "Border order",
+      "uses": 5
+    },
+    "--theme-border-order-control": {
+      "kind": "color",
+      "value": "#9b8047",
+      "label": "Border order control",
+      "uses": 5
+    },
+    "--theme-border-privacy-control": {
+      "kind": "color",
+      "value": "#ad976f",
+      "label": "Border privacy control",
+      "uses": 1
+    },
+    "--theme-border-privacy-panel": {
+      "kind": "color",
+      "value": "#9b7942",
+      "label": "Border privacy panel",
+      "uses": 1
+    },
+    "--theme-border-review-card": {
+      "kind": "color",
+      "value": "#55472f",
+      "label": "Border review card",
+      "uses": 1
+    },
+    "--theme-border-review-control": {
+      "kind": "color",
+      "value": "#554b3d",
+      "label": "Border review control",
+      "uses": 1
+    },
+    "--theme-border-review-divider": {
+      "kind": "color",
+      "value": "#51452f",
+      "label": "Border review divider",
+      "uses": 1
+    },
+    "--theme-border-review-panel": {
+      "kind": "color",
+      "value": "#544629",
+      "label": "Border review panel",
+      "uses": 2
+    },
+    "--theme-border-signature-card": {
+      "kind": "color",
+      "value": "#58472b",
+      "label": "Border signature card",
+      "uses": 3
+    },
+    "--theme-border-signature-link": {
+      "kind": "color",
+      "value": "#826a36",
+      "label": "Border signature link",
+      "uses": 1
+    },
+    "--theme-border-warm-card": {
+      "kind": "color",
+      "value": "#443b2a",
+      "label": "Border warm card",
+      "uses": 1
+    },
+    "--theme-border-warm-control": {
+      "kind": "color",
+      "value": "#66583c",
+      "label": "Border warm control",
+      "uses": 8
+    },
+    "--theme-border-warm-light": {
+      "kind": "color",
+      "value": "#cbbda6",
+      "label": "Border warm light",
+      "uses": 4
+    },
+    "--theme-border-warm-panel": {
+      "kind": "color",
+      "value": "#51432c",
+      "label": "Border warm panel",
+      "uses": 6
+    },
+    "--theme-border-warm-subtle": {
+      "kind": "color",
+      "value": "#50432c",
+      "label": "Border warm subtle",
+      "uses": 4
+    },
+    "--theme-color-scheme": {
+      "kind": "scheme",
+      "value": "dark",
+      "label": "Color scheme",
+      "uses": 15
+    },
+    "--theme-font-body": {
+      "kind": "font",
+      "value": "Arial,sans-serif",
+      "label": "Font body",
+      "uses": 27
+    },
+    "--theme-font-editorial": {
+      "kind": "font",
+      "value": "Georgia,serif",
+      "label": "Font editorial",
+      "uses": 4
+    },
+    "--theme-font-heading": {
+      "kind": "font",
+      "value": "\"Cooper Black\",Georgia,serif",
+      "label": "Font heading",
+      "uses": 25
+    },
+    "--theme-font-heading-full": {
+      "kind": "font",
+      "value": "\"Cooper Black\",\"Cooper Std Black\",Georgia,serif",
+      "label": "Font heading full",
+      "uses": 4
+    },
+    "--theme-font-system": {
+      "kind": "font",
+      "value": "system-ui",
+      "label": "Font system",
+      "uses": 1
+    },
+    "--theme-layout-width-1050": {
+      "kind": "width",
+      "value": "1050px",
+      "label": "Layout width 1050",
+      "uses": 1
+    },
+    "--theme-layout-width-1100": {
+      "kind": "width",
+      "value": "1100px",
+      "label": "Layout width 1100",
+      "uses": 9
+    },
+    "--theme-layout-width-1120": {
+      "kind": "width",
+      "value": "1120px",
+      "label": "Layout width 1120",
+      "uses": 11
+    },
+    "--theme-layout-width-1160": {
+      "kind": "width",
+      "value": "1160px",
+      "label": "Layout width 1160",
+      "uses": 2
+    },
+    "--theme-layout-width-1200": {
+      "kind": "width",
+      "value": "1200px",
+      "label": "Layout width 1200",
+      "uses": 22
+    },
+    "--theme-layout-width-590": {
+      "kind": "width",
+      "value": "590px",
+      "label": "Layout width 590",
+      "uses": 1
+    },
+    "--theme-layout-width-650": {
+      "kind": "width",
+      "value": "650px",
+      "label": "Layout width 650",
+      "uses": 5
+    },
+    "--theme-layout-width-680": {
+      "kind": "width",
+      "value": "680px",
+      "label": "Layout width 680",
+      "uses": 1
+    },
+    "--theme-layout-width-740": {
+      "kind": "width",
+      "value": "740px",
+      "label": "Layout width 740",
+      "uses": 2
+    },
+    "--theme-layout-width-850": {
+      "kind": "width",
+      "value": "850px",
+      "label": "Layout width 850",
+      "uses": 6
+    },
+    "--theme-layout-width-900": {
+      "kind": "width",
+      "value": "900px",
+      "label": "Layout width 900",
+      "uses": 1
+    },
+    "--theme-layout-width-920": {
+      "kind": "width",
+      "value": "920px",
+      "label": "Layout width 920",
+      "uses": 1
+    },
+    "--theme-link-on-light": {
+      "kind": "color",
+      "value": "#174ea6",
+      "label": "Link on light",
+      "uses": 2
+    },
+    "--theme-overlay-0004": {
+      "kind": "color",
+      "value": "#0004",
+      "label": "Overlay 0004",
+      "uses": 8
+    },
+    "--theme-overlay-0008": {
+      "kind": "color",
+      "value": "#0008",
+      "label": "Overlay 0008",
+      "uses": 1
+    },
+    "--theme-overlay-0009": {
+      "kind": "color",
+      "value": "#0009",
+      "label": "Overlay 0009",
+      "uses": 5
+    },
+    "--theme-overlay-000a": {
+      "kind": "color",
+      "value": "#000a",
+      "label": "Overlay 000a",
+      "uses": 1
+    },
+    "--theme-overlay-000b": {
+      "kind": "color",
+      "value": "#000b",
+      "label": "Overlay 000b",
+      "uses": 1
+    },
+    "--theme-radius-10": {
+      "kind": "radius",
+      "value": "10px",
+      "label": "Radius 10",
+      "uses": 4
+    },
+    "--theme-radius-12": {
+      "kind": "radius",
+      "value": "12px",
+      "label": "Radius 12",
+      "uses": 36
+    },
+    "--theme-radius-14": {
+      "kind": "radius",
+      "value": "14px",
+      "label": "Radius 14",
+      "uses": 9
+    },
+    "--theme-radius-20": {
+      "kind": "radius",
+      "value": "20px",
+      "label": "Radius 20",
+      "uses": 1
+    },
+    "--theme-radius-4": {
+      "kind": "radius",
+      "value": "4px",
+      "label": "Radius 4",
+      "uses": 5
+    },
+    "--theme-radius-5": {
+      "kind": "radius",
+      "value": "5px",
+      "label": "Radius 5",
+      "uses": 34
+    },
+    "--theme-radius-6": {
+      "kind": "radius",
+      "value": "6px",
+      "label": "Radius 6",
+      "uses": 9
+    },
+    "--theme-radius-7": {
+      "kind": "radius",
+      "value": "7px",
+      "label": "Radius 7",
+      "uses": 7
+    },
+    "--theme-radius-8": {
+      "kind": "radius",
+      "value": "8px",
+      "label": "Radius 8",
+      "uses": 23
+    },
+    "--theme-radius-9": {
+      "kind": "radius",
+      "value": "9px",
+      "label": "Radius 9",
+      "uses": 2
+    },
+    "--theme-space-10": {
+      "kind": "space",
+      "value": "10px",
+      "label": "Space 10",
+      "uses": 15
+    },
+    "--theme-space-12": {
+      "kind": "space",
+      "value": "12px",
+      "label": "Space 12",
+      "uses": 40
+    },
+    "--theme-space-13": {
+      "kind": "space",
+      "value": "13px",
+      "label": "Space 13",
+      "uses": 1
+    },
+    "--theme-space-14": {
+      "kind": "space",
+      "value": "14px",
+      "label": "Space 14",
+      "uses": 23
+    },
+    "--theme-space-16": {
+      "kind": "space",
+      "value": "16px",
+      "label": "Space 16",
+      "uses": 14
+    },
+    "--theme-space-18": {
+      "kind": "space",
+      "value": "18px",
+      "label": "Space 18",
+      "uses": 16
+    },
+    "--theme-space-20": {
+      "kind": "space",
+      "value": "20px",
+      "label": "Space 20",
+      "uses": 25
+    },
+    "--theme-space-24": {
+      "kind": "space",
+      "value": "24px",
+      "label": "Space 24",
+      "uses": 12
+    },
+    "--theme-space-25": {
+      "kind": "space",
+      "value": "25px",
+      "label": "Space 25",
+      "uses": 4
+    },
+    "--theme-space-3": {
+      "kind": "space",
+      "value": "3px",
+      "label": "Space 3",
+      "uses": 1
+    },
+    "--theme-space-34": {
+      "kind": "space",
+      "value": "34px",
+      "label": "Space 34",
+      "uses": 11
+    },
+    "--theme-space-4": {
+      "kind": "space",
+      "value": "4px",
+      "label": "Space 4",
+      "uses": 1
+    },
+    "--theme-space-48": {
+      "kind": "space",
+      "value": "48px",
+      "label": "Space 48",
+      "uses": 1
+    },
+    "--theme-space-6": {
+      "kind": "space",
+      "value": "6px",
+      "label": "Space 6",
+      "uses": 1
+    },
+    "--theme-space-7": {
+      "kind": "space",
+      "value": "7px",
+      "label": "Space 7",
+      "uses": 4
+    },
+    "--theme-space-8": {
+      "kind": "space",
+      "value": "8px",
+      "label": "Space 8",
+      "uses": 27
+    },
+    "--theme-space-9": {
+      "kind": "space",
+      "value": "9px",
+      "label": "Space 9",
+      "uses": 3
+    },
+    "--theme-surface-accent-muted": {
+      "kind": "color",
+      "value": "#d4af60",
+      "label": "Surface accent muted",
+      "uses": 4
+    },
+    "--theme-surface-card-light": {
+      "kind": "color",
+      "value": "#fff",
+      "label": "Surface card light",
+      "uses": 10
+    },
+    "--theme-surface-control-dark": {
+      "kind": "color",
+      "value": "#222",
+      "label": "Surface control dark",
+      "uses": 10
+    },
+    "--theme-surface-control-disabled": {
+      "kind": "color",
+      "value": "#444",
+      "label": "Surface control disabled",
+      "uses": 1
+    },
+    "--theme-surface-control-secondary": {
+      "kind": "color",
+      "value": "#333",
+      "label": "Surface control secondary",
+      "uses": 1
+    },
+    "--theme-surface-header-dark": {
+      "kind": "color",
+      "value": "#111",
+      "label": "Surface header dark",
+      "uses": 15
+    },
+    "--theme-surface-input-dark": {
+      "kind": "color",
+      "value": "#101010",
+      "label": "Surface input dark",
+      "uses": 3
+    },
+    "--theme-surface-page-dark": {
+      "kind": "color",
+      "value": "#080808",
+      "label": "Surface page dark",
+      "uses": 42
+    },
+    "--theme-surface-page-light": {
+      "kind": "color",
+      "value": "#fff8ed",
+      "label": "Surface page light",
+      "uses": 11
+    },
+    "--theme-surface-panel-dark": {
+      "kind": "color",
+      "value": "#181818",
+      "label": "Surface panel dark",
+      "uses": 36
+    },
+    "--theme-surface-privacy-decline": {
+      "kind": "color",
+      "value": "#211d17",
+      "label": "Surface privacy decline",
+      "uses": 1
+    },
+    "--theme-surface-privacy-panel": {
+      "kind": "color",
+      "value": "#17130e",
+      "label": "Surface privacy panel",
+      "uses": 1
+    },
+    "--theme-surface-review-card": {
+      "kind": "color",
+      "value": "#1b1813",
+      "label": "Surface review card",
+      "uses": 1
+    },
+    "--theme-surface-review-panel": {
+      "kind": "color",
+      "value": "#14110c",
+      "label": "Surface review panel",
+      "uses": 2
+    },
+    "--theme-surface-section-light": {
+      "kind": "color",
+      "value": "#eee3d0",
+      "label": "Surface section light",
+      "uses": 4
+    },
+    "--theme-surface-textarea-dark": {
+      "kind": "color",
+      "value": "#242424",
+      "label": "Surface textarea dark",
+      "uses": 5
+    },
+    "--theme-surface-warm-control": {
+      "kind": "color",
+      "value": "#594323",
+      "label": "Surface warm control",
+      "uses": 1
+    },
+    "--theme-surface-warm-panel": {
+      "kind": "color",
+      "value": "#15120e",
+      "label": "Surface warm panel",
+      "uses": 3
+    },
+    "--theme-text-body-dark": {
+      "kind": "color",
+      "value": "#171717",
+      "label": "Text body dark",
+      "uses": 4
+    },
+    "--theme-text-body-light": {
+      "kind": "color",
+      "value": "#f5f5f5",
+      "label": "Text body light",
+      "uses": 37
+    },
+    "--theme-text-card-text": {
+      "kind": "color",
+      "value": "#222",
+      "label": "Text card text",
+      "uses": 7
+    },
+    "--theme-text-muted-dim": {
+      "kind": "color",
+      "value": "#b9b2a7",
+      "label": "Text muted dim",
+      "uses": 4
+    },
+    "--theme-text-muted-light": {
+      "kind": "color",
+      "value": "#d4cbbc",
+      "label": "Text muted light",
+      "uses": 6
+    },
+    "--theme-text-muted-neutral": {
+      "kind": "color",
+      "value": "#bbb",
+      "label": "Text muted neutral",
+      "uses": 6
+    },
+    "--theme-text-muted-on-light": {
+      "kind": "color",
+      "value": "#6d6255",
+      "label": "Text muted on light",
+      "uses": 4
+    },
+    "--theme-text-muted-pale": {
+      "kind": "color",
+      "value": "#e5e0d9",
+      "label": "Text muted pale",
+      "uses": 1
+    },
+    "--theme-text-muted-soft": {
+      "kind": "color",
+      "value": "#c6c0b6",
+      "label": "Text muted soft",
+      "uses": 3
+    },
+    "--theme-text-muted-warm": {
+      "kind": "color",
+      "value": "#c9c0b2",
+      "label": "Text muted warm",
+      "uses": 30
+    },
+    "--theme-text-on-accent": {
+      "kind": "color",
+      "value": "#111",
+      "label": "Text on accent",
+      "uses": 39
+    },
+    "--theme-text-on-dark": {
+      "kind": "color",
+      "value": "#fff",
+      "label": "Text on dark",
+      "uses": 65
+    },
+    "--theme-text-on-panel": {
+      "kind": "color",
+      "value": "#eee",
+      "label": "Text on panel",
+      "uses": 6
+    },
+    "--theme-text-privacy-detail": {
+      "kind": "color",
+      "value": "#d3c8b8",
+      "label": "Text privacy detail",
+      "uses": 1
+    },
+    "--theme-text-privacy-on-accent": {
+      "kind": "color",
+      "value": "#17130e",
+      "label": "Text privacy on accent",
+      "uses": 2
+    },
+    "--theme-text-privacy-text": {
+      "kind": "color",
+      "value": "#f5f3ee",
+      "label": "Text privacy text",
+      "uses": 3
+    },
+    "--theme-text-review-muted": {
+      "kind": "color",
+      "value": "#d5cbb9",
+      "label": "Text review muted",
+      "uses": 1
+    },
+    "--theme-text-review-text": {
+      "kind": "color",
+      "value": "#f7f3eb",
+      "label": "Text review text",
+      "uses": 1
+    },
+    "--theme-text-secondary-on-light": {
+      "kind": "color",
+      "value": "#77664b",
+      "label": "Text secondary on light",
+      "uses": 4
+    },
+    "--theme-text-signature-description": {
+      "kind": "color",
+      "value": "#e6dfd3",
+      "label": "Text signature description",
+      "uses": 1
+    },
+    "--theme-text-status-error": {
+      "kind": "color",
+      "value": "#ff6268",
+      "label": "Text status error",
+      "uses": 4
+    },
+    "--theme-text-story-text": {
+      "kind": "color",
+      "value": "#f7f0e2",
+      "label": "Text story text",
+      "uses": 2
+    },
+    "--theme-text-warm-description": {
+      "kind": "color",
+      "value": "#e9ded0",
+      "label": "Text warm description",
+      "uses": 1
+    },
+    "--theme-text-warm-light": {
+      "kind": "color",
+      "value": "#f6e6c1",
+      "label": "Text warm light",
+      "uses": 1
+    }
+  }
+}

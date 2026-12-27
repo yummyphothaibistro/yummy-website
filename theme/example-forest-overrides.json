@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "overrides": {
+    "--theme-surface-page-dark": "#102B23",
+    "--theme-surface-header-dark": "#173A2D",
+    "--theme-surface-panel-dark": "#1B3B30",
+    "--theme-surface-card-light": "#FCF8EB",
+    "--theme-surface-page-light": "#F7F1E3",
+    "--theme-accent-gold": "#C9E6AD",
+    "--theme-action-primary": "#286041",
+    "--theme-action-deep": "#2D5E42",
+    "--theme-action-secondary": "#315C44",
+    "--theme-font-heading": "Georgia,serif",
+    "--theme-font-heading-full": "Georgia,serif",
+    "--theme-font-body": "Verdana,sans-serif",
+    "--theme-radius-5": "9px",
+    "--theme-radius-12": "16px",
+    "--theme-layout-width-1200": "1280px",
+    "--theme-space-20": "24px"
+  }
+}
